@@ -317,7 +317,8 @@ PHPStan and ESLint.
 
 Every push to `main` builds the plugin and updates the `release` branch. That
 branch has to exist first, so create it once with
-`git push origin main:release`.
+`git push origin main:release`. The next push to `main` has to change a file, or
+the first build fails with `No valid patches in input`.
 
 A release is cut by the **Tag and Release** workflow, run by hand from the Actions
 tab with the version to ship, written `v1.2.3`. Raise the version in
