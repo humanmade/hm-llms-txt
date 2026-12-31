@@ -1,0 +1,47 @@
+# Excluded from the distributed plugin. One gitignore-style pattern per line,
+# the format wp-cli/dist-archive-command reads.
+#
+# composer.json is deliberately not listed. Its `type: wordpress-plugin` is what
+# lets the plugin be installed as a Composer dependency.
+#
+# Mirrored by .gitattributes, which covers the archive GitHub generates for a tag.
+# Neither file reads the other, so change the two lists together.
+#
+# build/ is not listed: it holds the compiled editor script the plugin enqueues.
+
+# Version control and CI
+.git
+.gitignore
+.distignore
+.gitattributes
+.github
+
+# Dev tooling config
+.nvmrc
+eslint.config.cjs
+phpcs.xml.dist
+phpunit.xml.dist
+phpstan.neon.dist
+.wp-env.json
+.wp-env.test.json
+package.json
+package-lock.json
+composer.lock
+.phpcs.cache
+.phpunit.result.cache
+
+# Dev dependencies. The plugin has no autoloader and needs neither at runtime.
+node_modules
+vendor
+
+# Editor script source. build/ carries the compiled copy.
+src
+
+# Contributor docs and tests. README.md ships; these do not.
+.claude
+CLAUDE.md
+CONTRIBUTING.md
+docs
+tests
+
+.DS_Store

@@ -1,0 +1,18 @@
+{
+	"core": "WordPress/WordPress#7.1-branch",
+	"phpVersion": "8.4",
+	"port": 3032,
+	"testsEnvironment": false,
+	"multisite": true,
+	"config": {
+		"SCRIPT_DEBUG": true,
+		"WP_DEBUG_DISPLAY": false,
+		"WP_DEBUG": true,
+		"WP_DEVELOPMENT_MODE": "plugin"
+	},
+	"plugins": [
+		".",
+		"https://downloads.wordpress.org/plugin/wordpress-seo.28.9.zip",
+		"https://downloads.wordpress.org/plugin/query-monitor.zip"
+	]
+}

@@ -1,0 +1,17 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 5
+	paths:
+		- llms-txt.php
+		- uninstall.php
+		- inc/
+	# Yoast SEO, WP-CLI and Batcache are not installed here; the stubs declare what inc/yoast.php, inc/cli.php and inc/page-cache.php call.
+	scanFiles:
+		- tests/stubs/batcache.php
+		- tests/stubs/wordpress-seo.php
+		- tests/stubs/wp-cli.php
+	# Filter return values and post meta reach the code with whatever type a
+	# third party gives them, so runtime checks on them are not dead code.
+	treatPhpDocTypesAsCertain: false

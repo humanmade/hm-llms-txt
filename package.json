@@ -1,0 +1,45 @@
+{
+	"name": "llms-txt",
+	"private": true,
+	"description": "Serves an llms.txt file for every site on a WordPress network, built in the background from the posts editors choose to include",
+	"scripts": {
+		"build": "wp-scripts build src/editor.js",
+		"start": "wp-scripts start src/editor.js",
+		"env:cli": "npx @wordpress/env run cli",
+		"env:db": "npx @wordpress/env run cli -- mysql -uroot -ppassword wordpress --host=mysql",
+		"env:destroy": "npx @wordpress/env destroy",
+		"env:logs": "npx @wordpress/env logs development | grep -v -E '\"(GET|OPTIONS|HEAD|POST|PUT)'",
+		"env:start": "npx @wordpress/env start",
+		"env:stop": "npx @wordpress/env stop",
+		"env:test:start": "npx @wordpress/env start --config=.wp-env.test.json",
+		"env:test:stop": "npx @wordpress/env stop --config=.wp-env.test.json",
+		"format": "wp-scripts format",
+		"lint": "concurrently -n PHP,ANALYSE,JS -c yellow.bold,blue.bold,green.bold \"npm run lint:php\" \"npm run lint:analyse\" \"npm run lint:js\"",
+		"lint:analyse": "composer analyse",
+		"lint:js": "wp-scripts lint-js src",
+		"lint:php": "composer phpcs",
+		"test": "bash tests/phpunit.sh",
+		"test:multisite": "bash tests/phpunit.sh --multisite"
+	},
+	"author": "Human Made Limited",
+	"license": "GPL-2.0-or-later",
+	"homepage": "https://github.com/humanmade/hm-llms-txt",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/humanmade/hm-llms-txt.git"
+	},
+	"bugs": {
+		"url": "https://github.com/humanmade/hm-llms-txt/issues"
+	},
+	"engines": {
+		"node": ">=24"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^37.0.0",
+		"concurrently": "^10.0.6"
+	},
+	"allowScripts": {
+		"@parcel/watcher@2.6.0": true,
+		"unrs-resolver@1.12.2": true
+	}
+}

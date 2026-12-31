@@ -1,0 +1,29 @@
+# Keeps development files out of the archive GitHub generates for a tag, which is
+# what `composer require` downloads. Mirrors .distignore, which covers
+# `wp dist-archive`; change the two lists together.
+#
+# composer.json is deliberately absent; see .distignore for why.
+
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.distignore export-ignore
+/.github export-ignore
+
+/.nvmrc export-ignore
+/eslint.config.cjs export-ignore
+/phpcs.xml.dist export-ignore
+/phpunit.xml.dist export-ignore
+/phpstan.neon.dist export-ignore
+/.wp-env.json export-ignore
+/.wp-env.test.json export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/composer.lock export-ignore
+
+/src export-ignore
+
+/.claude export-ignore
+/CLAUDE.md export-ignore
+/CONTRIBUTING.md export-ignore
+/docs export-ignore
+/tests export-ignore
