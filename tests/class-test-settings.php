@@ -280,7 +280,7 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '/name="llms_txt_settings\[posts_per_type\]\[post\]"\s+value="5"/', $html );
 		$this->assertMatchesRegularExpression( '/name="llms_txt_settings\[listed_categories\]\[\]" value="1"\s+checked=\'checked\'/', $html );
 		$this->assertMatchesRegularExpression( '/llms_txt_settings\[show_sitemap\]"[^>]*>\s*<option value="1"\s+selected=\'selected\'>On/', $html );
-		$this->assertMatchesRegularExpression( '/llms_txt_settings\[serve_when_private\]"[^>]*>\s*<option value="1"\s*>On<\/option>\s*<option value="0"\s+selected=\'selected\'>Off/', $html );
+		$this->assertMatchesRegularExpression( '/id="llms-txt-serve-when-private"[^>]*>\s*<option value="1"\s*>On<\/option>\s*<option value="0"\s+selected=\'selected\'>Off/', $html );
 		$this->assertMatchesRegularExpression( '/llms_txt_settings\[use_cornerstone\]"[^>]*>\s*<option value="1"\s*>On<\/option>\s*<option value="0"\s+selected=\'selected\'>Off/', $html );
 		$this->assertStringContainsString( 'name="llms_txt_settings[post_types][]" value=""', $html, 'No empty entry, so "none ticked" cannot be saved.' );
 	}
@@ -672,6 +672,74 @@ class Test_Settings extends WP_UnitTestCase {
 		update_option( Settings\OPTION, [ 'posts_per_type' => [ 'post' => 3 ] ] );
 
 		$this->assertNotFalse( wp_next_scheduled( Scheduler\HOOK_REBUILD ), 'Changed save scheduled nothing.' );
+	}
+
+	/**
+	 * The two switches that decide whether the file is served come first, above the template.
+	 *
+	 * @return void
+	 */
+	public function test_serve_switches_come_first(): void {
+		$form = $this->form();
+
+		$this->assertLessThan( strpos( $form, 'id="llms-txt-serve-when-private"' ), strpos( $form, 'id="llms-txt-enabled"' ) );
+		$this->assertLessThan( strpos( $form, 'id="llms-txt-template"' ), strpos( $form, 'id="llms-txt-serve-when-private"' ) );
+	}
+
+	/**
+	 * On a public site the override switch is greyed out and a save keeps its stored value; on a site that is not public it can be changed.
+	 *
+	 * @return void
+	 */
+	public function test_override_switch_is_disabled_on_a_public_site(): void {
+		update_option( Settings\OPTION, [ 'serve_when_private' => true ] );
+		$public = $this->form();
+
+		$this->assertStringContainsString( '<select id="llms-txt-serve-when-private" disabled', $public );
+		$this->assertStringContainsString( '<input type="hidden" name="llms_txt_settings[serve_when_private]" value="1">', $public );
+
+		update_option( 'blog_public', '0' );
+
+		$this->assertStringContainsString( '<select id="llms-txt-serve-when-private" name="llms_txt_settings[serve_when_private]"', $this->form() );
+	}
+
+	/**
+	 * A public site gets only the notice for the switch being off; a site that is not public also gets one linking to the visibility setting.
+	 *
+	 * @return void
+	 */
+	public function test_notices_follow_the_site_visibility(): void {
+		$public = $this->form();
+
+		$this->assertStringContainsString( 'llms-txt-notice-off', $public );
+		$this->assertStringNotContainsString( 'llms-txt-notice-private', $public );
+
+		update_option( 'blog_public', '0' );
+		$private = $this->form();
+
+		$this->assertStringContainsString( 'llms-txt-notice-off', $private );
+		$this->assertStringContainsString( 'llms-txt-notice-private', $private );
+		$this->assertStringContainsString( '<a href="' . esc_url( admin_url( 'options-reading.php' ) ) . '">search engine visibility</a>', $private );
+	}
+
+	/**
+	 * A filter that turns the site off replaces the switch notices with its own, and one that turns it on leaves none.
+	 *
+	 * @return void
+	 */
+	public function test_notices_follow_the_enabled_filter(): void {
+		update_option( 'blog_public', '0' );
+
+		add_filter( 'llms_txt_enabled', '__return_false' );
+		$forced_off = $this->form();
+		remove_filter( 'llms_txt_enabled', '__return_false' );
+
+		$this->assertStringContainsString( 'The llms_txt_enabled filter turns llms.txt off for this site.', $forced_off );
+		$this->assertStringNotContainsString( 'llms-txt-notice-', $forced_off );
+
+		add_filter( 'llms_txt_enabled', '__return_true' );
+
+		$this->assertStringNotContainsString( 'class="notice', $this->form() );
 	}
 
 	/**

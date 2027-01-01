@@ -23,11 +23,14 @@ const SLUG     = 'llms-txt';
 const DOCS_URL = 'https://llmstxt.org/';
 
 /**
- * Hides a post type's limit while the type is unticked, so the page needs no script.
+ * Hides a post type's limit while the type is unticked, and shows the notice that matches the two serve switches as they change, so the page needs no script.
  */
 const STYLES = '.llms-txt-type-limit { margin: 4px 0 12px 24px; }
 .llms-txt-type:not(:has(input[type="checkbox"]:checked)) .llms-txt-type-limit { display: none; }
-.llms-txt-categories { max-height: 16em; overflow-y: auto; }';
+.llms-txt-categories { max-height: 16em; overflow-y: auto; }
+form:has(#llms-txt-enabled option[value="1"]:checked) .llms-txt-notice-off,
+form:has(#llms-txt-enabled option[value="0"]:checked) .llms-txt-notice-private,
+form:has(#llms-txt-serve-when-private option[value="1"]:checked) .llms-txt-notice-private { display: none; }';
 
 /**
  * Registers hooks.
@@ -105,6 +108,21 @@ function render_fields( array $saved ): void {
 	$values   = $saved + Settings\DEFAULTS;
 	$template = Builder\template( Template\entries( Collector\post_types(), Collector\taxonomies() ) );
 	?>
+	<table class="form-table" role="presentation">
+		<tr>
+			<th scope="row"><label for="llms-txt-enabled"><?php esc_html_e( 'Enable llms.txt', 'llms-txt' ); ?></label></th>
+			<td><?php render_switch( 'enabled', $values ); ?></td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="llms-txt-serve-when-private"><?php esc_html_e( 'Enable while search engines are discouraged', 'llms-txt' ); ?></label></th>
+			<td>
+				<?php // Greyed out on a public site, where it changes nothing. ?>
+				<?php render_switch( 'serve_when_private', $values, true, (int) get_option( 'blog_public' ) >= 1 ); ?>
+				<p class="description" id="llms-txt-serve-when-private-description"><?php esc_html_e( 'Enable when the discourage search engines setting is on.', 'llms-txt' ); ?></p>
+			</td>
+		</tr>
+	</table>
+	<?php render_notices(); ?>
 	<table class="form-table" role="presentation">
 		<tr>
 			<th scope="row"><label for="llms-txt-template"><?php esc_html_e( 'Template', 'llms-txt' ); ?></label></th>
@@ -198,18 +216,50 @@ function render_fields( array $saved ): void {
 				<p class="description" id="llms-txt-show-sitemap-description"><?php esc_html_e( "Adds an Optional section linking the site's sitemap, where LLMs can find pages the file does not list. Off leaves the section out.", 'llms-txt' ); ?></p>
 			</td>
 		</tr>
-		<tr>
-			<th scope="row"><label for="llms-txt-enabled"><?php esc_html_e( 'Serve llms.txt', 'llms-txt' ); ?></label></th>
-			<td><?php render_switch( 'enabled', $values ); ?></td>
-		</tr>
-		<tr>
-			<th scope="row"><label for="llms-txt-serve-when-private"><?php esc_html_e( 'Serve while search engines are discouraged', 'llms-txt' ); ?></label></th>
-			<td>
-				<?php render_switch( 'serve_when_private', $values, true ); ?>
-				<p class="description" id="llms-txt-serve-when-private-description"><?php esc_html_e( 'For testing only, and off by default. A site that discourages search engines or is limited to members serves no llms.txt unless this is on.', 'llms-txt' ); ?></p>
-			</td>
-		</tr>
 	</table>
+	<?php
+}
+
+/**
+ * Renders the reasons the site may serve no llms.txt, below the two switches that decide it.
+ *
+ * The stylesheet shows the one that matches the switches. A filter's answer does not follow
+ * them: it is asked what it does to a site that is on, and to one that is off.
+ *
+ * @return void
+ */
+function render_notices(): void {
+	$blog_id = get_current_blog_id();
+
+	if ( ! apply_filters( 'llms_txt_enabled', true, $blog_id ) ) {
+		?>
+		<div class="notice notice-warning inline">
+			<p><?php esc_html_e( 'The llms_txt_enabled filter turns llms.txt off for this site. The settings below are saved but have no effect.', 'llms-txt' ); ?></p>
+		</div>
+		<?php
+		return;
+	}
+
+	if ( apply_filters( 'llms_txt_enabled', false, $blog_id ) ) {
+		return;
+	}
+	?>
+	<div class="notice notice-warning inline llms-txt-notice-off">
+		<p><?php esc_html_e( 'llms.txt is off for this site. The settings below are saved but have no effect until Enable llms.txt is on.', 'llms-txt' ); ?></p>
+	</div>
+	<?php if ( (int) get_option( 'blog_public' ) < 1 ) : ?>
+		<div class="notice notice-warning inline llms-txt-notice-private">
+			<p>
+				<?php
+				printf(
+					/* translators: %s: link to the search engine visibility setting. */
+					esc_html__( 'llms.txt is off because this site is not public. The settings below are saved but have no effect until you change the site\'s %s.', 'llms-txt' ),
+					'<a href="' . esc_url( admin_url( 'options-reading.php' ) ) . '">' . esc_html__( 'search engine visibility', 'llms-txt' ) . '</a>'
+				);
+				?>
+			</p>
+		</div>
+	<?php endif; ?>
 	<?php
 }
 

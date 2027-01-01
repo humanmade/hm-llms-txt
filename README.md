@@ -38,7 +38,7 @@ The llms.txt column shows the state of each ticked post:
 | Status | Meaning |
 | --- | --- |
 | ✅ Listed | In the file |
-| 🚫 llms.txt is off for this site | **Serve llms.txt** is off, or the site is not public |
+| 🚫 llms.txt is off for this site | **Enable llms.txt** is off, or the site is not public |
 | 🚫 Not published | A draft, or scheduled, private or in the bin |
 | 🚫 Password protected | Left out until the password is removed |
 | 🚫 Set to noindex in Yoast SEO | Yoast SEO keeps it out of search |
@@ -82,14 +82,18 @@ Each site has its own, under **Settings → llms.txt**:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
+| Enable llms.txt | On | Off returns a 404 and stops rebuilds |
+| Enable while search engines are discouraged | Off | Serves the file on a site that is not public, which returns a 404 without it. Greyed out on a public site |
 | Template | The one above | The Markdown the file is written from. Clear it to restore the default |
 | Post types with the checkbox | Posts, Pages | Public post types that use the block editor and support `custom-fields` |
 | Most listed | 5 | The limit for each ticked post type, from 1 to 50 |
 | Categories | All ticked | Untick a category to leave it out |
 | Cornerstone content | Off | Lists Yoast SEO's cornerstone content first. Needs that feature on in Yoast SEO |
 | Optional section | On | Links the sitemap index |
-| Serve llms.txt | On | Off returns a 404 and stops rebuilds |
-| Serve while search engines are discouraged | Off | For testing. Without it, a site that is not public returns a 404 |
+
+The settings from Template down stay editable while the file is off, so a site
+can prepare its template before serving it. A notice under the two switches
+says why the file is off.
 
 ## When the file updates
 
@@ -243,7 +247,7 @@ add_filter( 'llms_txt_use_yoast', '__return_false' );
 
 | Filter | Arguments | Default | Meaning |
 | --- | --- | --- | --- |
-| `llms_txt_enabled` | `bool $enabled, int $blog_id` | The **Serve llms.txt** setting, or `false` on a site that is not public | Whether the site serves and rebuilds the file |
+| `llms_txt_enabled` | `bool $enabled, int $blog_id` | The **Enable llms.txt** setting, or `false` on a site that is not public | Whether the site serves and rebuilds the file |
 | `llms_txt_taxonomies` | `string[] $taxonomies` | Public taxonomies except post formats | Which taxonomies get a section |
 | `llms_txt_taxonomy_post_types` | `string[] $post_types` | Public post types except `attachment` | A taxonomy is listed only if it belongs to one of these |
 | `llms_txt_terms_per_taxonomy` | `int $number, string $taxonomy` | `5` | The most terms listed for a taxonomy, from 1 to 50 |
