@@ -3,7 +3,7 @@
  * Plugin Name:       HM llms.txt
  * Plugin URI:        https://github.com/humanmade/hm-llms-txt
  * Description:       Serves an llms.txt file for every site on a WordPress network, built in the background from the posts editors choose to include.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 7.1
  * Requires PHP:      8.4
  * Author:            Human Made
@@ -25,7 +25,7 @@ const PLUGIN_FILE = __FILE__;
 /**
  * Plugin version, matching the header's Version: requests read this, because reading the header would touch the filesystem.
  */
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 require_once __DIR__ . '/inc/namespace.php';
 require_once __DIR__ . '/inc/admin-list.php';
